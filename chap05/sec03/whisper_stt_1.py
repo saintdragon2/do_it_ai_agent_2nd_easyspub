@@ -1,6 +1,5 @@
 import torch
 import pandas as pd
-from pyannote.audio import Pipeline
 import shutil
 
 from transformers import AutoModelForSpeechSeq2Seq, AutoProcessor, pipeline
@@ -73,6 +72,8 @@ def speaker_diarization(
         output_rttm_file_path: str,
         output_csv_file_path: str
 ):
+    
+    from pyannote.audio import Pipeline
     
     pipeline = Pipeline.from_pretrained(
         "pyannote/speaker-diarization-3.1"
