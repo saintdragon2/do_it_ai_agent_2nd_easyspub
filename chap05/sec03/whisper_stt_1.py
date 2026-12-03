@@ -1,12 +1,11 @@
 import torch
-import pandas as pd
-import shutil
-
 from transformers import AutoModelForSpeechSeq2Seq, AutoProcessor, pipeline
 
 import os
 os.environ["PATH"] += os.pathsep + "C:/github/do_it_ai_agent_2nd_easyspub/ffmpeg/bin"
 
+import pandas as pd
+import shutil
 
 ffmpeg_bin = "C:/github/do_it_ai_agent_2nd_easyspub/ffmpeg-9.1-full_build-shared/bin"
 ffmpeg_dll_directory = os.add_dll_directory(ffmpeg_bin)
@@ -16,7 +15,6 @@ os.environ["PATH"] = ffmpeg_bin + os.pathsep + os.environ["PATH"]
 ffmpeg = shutil.which("ffmpeg")
 if ffmpeg is None:
     raise RuntimeError("FFmpeg를 설치하고 bin 폴더를 PATH에 추가하세요.")
-print(ffmpeg)
 
 def whisper_stt(
     audio_file_path: str,
