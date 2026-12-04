@@ -39,6 +39,9 @@ def easy_judgement(pdf_path: str, md_output: str):
     result = response.output_text
 
     client.files.delete(file.id)
+
+    # 폴더 없으면 생성
+    os.makedirs(os.path.dirname(md_output), exist_ok=True)
     
     with open(md_output, "w", encoding="utf-8") as f:
         f.write(result)
