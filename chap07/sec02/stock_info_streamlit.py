@@ -12,7 +12,7 @@ client = OpenAI(api_key=OPENAI_API_KEY)
 
 def get_ai_response(messages: list[dict], tools=None):
     response = client.responses.create(
-        model="gpt-5.6-luna",
+        model="gpt-6-luna",
         input=messages,
         reasoning={"effort": "none"},
         text={"verbosity": "low"},
@@ -82,7 +82,7 @@ def get_ai_response(messages: list[dict], tools=None):
     
     if tool_use:
         response = client.responses.create(
-            model="gpt-5.6-luna",
+            model="gpt-6-luna",
             instructions=f"{item.name} 결과를 이용해 사용자에게 친절하게 답변하라.",
             tools=tools,
             input=messages

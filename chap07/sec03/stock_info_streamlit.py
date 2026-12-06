@@ -10,7 +10,7 @@ OPENAI_API_KEY = os.getenv('OPENAI_API_KEY')
 
 client = OpenAI(api_key=OPENAI_API_KEY)
 
-def stream_ai_response(messages: list[dict], tools=None, instructions=None, placeholder=None, model="gpt-5.4"):
+def stream_ai_response(messages: list[dict], tools=None, instructions=None, placeholder=None, model="gpt-6-luna"):
     stream = client.responses.create(
         model=model,
         instructions=instructions,
@@ -113,7 +113,7 @@ def get_ai_response(messages: list[dict], tools=None, placeholder=None):
             tools=tools,
             messages=messages,
             placeholder=placeholder,
-            model="gpt-5.6-luna"
+            model="gpt-6-luna"
         )
 
     return output_text, messages

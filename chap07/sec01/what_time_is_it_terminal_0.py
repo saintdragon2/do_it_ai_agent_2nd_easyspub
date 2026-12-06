@@ -1,4 +1,4 @@
-from gpt_functions import get_current_time, tools
+from gpt_functions_0 import tools
 from openai import OpenAI
 from dotenv import load_dotenv
 import os
@@ -10,7 +10,7 @@ client = OpenAI(api_key=OPENAI_API_KEY)
 
 def get_ai_response(messages: list[dict], tools=None):
     response = client.responses.create(
-        model="gpt-5.4",
+        model="gpt-6-luna",
         input=messages,
         reasoning={"effort": "none"},
         text={"verbosity": "low"},
@@ -34,7 +34,8 @@ while True:
 
     response = get_ai_response(messages, tools=tools)                        
     
-    messages.append({"role": "assistant", "content": response.output_text})
-    print("AI: ", response.output_text)                         
+    if response.output_text:
+        messages.append({"role": "assistant", "content": response.output_text})
+    print("AI: ", response.output_text or response.output)
 
 
