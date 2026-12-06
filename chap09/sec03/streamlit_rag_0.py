@@ -19,7 +19,7 @@ for message in st.session_state.messages:
 
     elif isinstance(message, AIMessage):
         with st.chat_message("assistant"):
-            st.markdown(message.content)
+            st.markdown(message.text)
 
     elif isinstance(message, ToolMessage):
         with st.chat_message("tool"):

@@ -20,8 +20,8 @@ for message in st.session_state.messages:
 
     elif isinstance(message, AIMessage):
         with st.chat_message("assistant"):
-            if message.content:
-                st.markdown(message.content)
+            if message.text:
+                st.markdown(message.text)
             elif message.tool_calls:
                 for tool_call in message.tool_calls:
                     tool_name = tool_call.get("name", "tool")
@@ -78,7 +78,9 @@ if user_input:
 
                     for t in tools:
                         tool_name = getattr(t, "name", "tool")
-                        tool_call_args = tool_calls_by_id[t.tool_call_id]["args"]
+                        tool_call_args = tool_calls_by_id.get(
+                            t.tool_call_id, {}
+                        ).get("args", {})
                         st.expander(f"도구: {tool_name}\t{tool_call_args}").code(str(t.content))
                         sources.append(t.content)
 

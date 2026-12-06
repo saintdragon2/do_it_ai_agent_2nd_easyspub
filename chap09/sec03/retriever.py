@@ -54,7 +54,9 @@ class Retriever:
                 embedding_function=self.embedding
             )
 
-        self.retriever = self.vectorstore.as_retriever(k=k)
+        self.retriever = self.vectorstore.as_retriever(
+            search_kwargs={"k": k}
+        )
 
     
     def load_pdf_pages(self, file_path: str) -> list[Document]:
@@ -71,7 +73,7 @@ class Retriever:
             if not page_content.strip():
                 continue
 
-            if len(documents) > 0:
+            if documents and self.chunk_overlap:
                 previous_page_tail = original_texts[-1][-self.chunk_overlap:]
             else:
                 previous_page_tail = ""

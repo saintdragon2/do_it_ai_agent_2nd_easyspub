@@ -13,7 +13,7 @@ retriever = Retriever(
     k=5
 )
 
-def retrieve_docs(query):
+def retrieve_docs(query: str):
     """
     vector store에서 query에 대한 관련 문서를 검색하고, 검색된 문서들을 직렬화하여 반환하는 함수
     """
@@ -33,7 +33,7 @@ def retrieve_docs(query):
 
 
 rag_agent = create_agent(
-    model="openai:gpt-5.4-mini",
+    model="openai:gpt-6-luna",
     system_prompt="도시 계획 관련 질문에 대해 친절하게 답변하는 도우미 역할을 수행합니다. 존댓말로 공손히 답하라. 도시 계획 관련한 내용은 반드시 도구를 이용해서 근거에 기반하여 답하라.",
     tools=[
         retrieve_docs
@@ -53,7 +53,10 @@ if __name__ == "__main__":
         ]
     })
     for message in agent_response["messages"]:
-        message.pretty_print()
+        if message.type == "ai" and message.text:
+            print(f"========== Ai Message ==========\n{message.text}")
+        else:
+            message.pretty_print()
 
 
 
