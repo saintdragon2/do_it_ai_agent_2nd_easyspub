@@ -46,7 +46,7 @@ def get_yf_stock_recommendations(ticker: str):
 
 
 agent = create_agent(
-    model="openai:gpt-5.4-mini",
+    model="openai:gpt-6-luna",
     system_prompt="너는 친절한 도우미다. 존댓말로 공손히 답하라.",
     tools=[
         get_current_time, 
@@ -72,4 +72,4 @@ while True:
         thread_config
     )
 
-    print("AI:", result["messages"][-1].content)
+    print("AI:", result["messages"][-1].text)
