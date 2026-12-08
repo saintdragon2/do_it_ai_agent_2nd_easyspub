@@ -23,8 +23,7 @@ if not OPENAI_API_KEY:
 
 
 llm_model = init_chat_model(
-    "gpt-5.5",
-    temperature=0,
+    "openai:gpt-6-luna",
     api_key=OPENAI_API_KEY,
 )
 
@@ -220,6 +219,7 @@ from langchain.agents import create_agent
 from datetime import datetime
 
 now_str = datetime.now().strftime("%Y%m%d_%H%M%S")
+os.makedirs("./chap14/reports", exist_ok=True)
 
 def make_outline(state: State) -> State:
     current_outline = state.get("outline")
@@ -390,7 +390,12 @@ graph = graph_builder.compile(
 )
 
 absolute_path = os.path.abspath(__file__)
-graph.get_graph().draw_mermaid_png(output_file_path=absolute_path.replace('.py', '.png'))
+try:
+    graph.get_graph().draw_mermaid_png(
+        output_file_path=absolute_path.replace('.py', '.png')
+    )
+except ValueError as exc:
+    print(f'그래프 이미지를 저장하지 못했습니다: {exc}')
 
 thread_config = {
     "configurable": {
@@ -421,6 +426,6 @@ while True:
     ):
         if event["type"] == "messages":
             msg, metadata = event["data"]
-            print(msg.content, end="", flush=True)
+            print(msg.text, end="", flush=True)
 
     print("\n--------------------------------\n")

@@ -23,8 +23,7 @@ if not OPENAI_API_KEY:
 
 
 llm_model = init_chat_model(
-    "gpt-5.5",
-    temperature=0,
+    "openai:gpt-6-luna",
     api_key=OPENAI_API_KEY,
 )
 
@@ -234,6 +233,7 @@ from langchain.agents import create_agent
 from datetime import datetime
 
 now_str = datetime.now().strftime("%Y%m%d_%H%M%S")
+os.makedirs("./chap14/reports", exist_ok=True)
 
 def make_outline(state: State) -> Command[Literal["communicator", "generate_report"]]:
     current_outline = state.get("outline")
@@ -307,7 +307,7 @@ def make_outline(state: State) -> Command[Literal["communicator", "generate_repo
         )
     )
     
-    if state["review"] and state["review"]["goto"] == "make_outline":
+    if review and review["goto"] == "make_outline":
         return Command(
             goto="generate_report",
             update={
@@ -430,7 +430,7 @@ def review_report(state: State) -> Command[Literal["communicator", "make_outline
 
     return Command(
         goto=goto,
-        update={"messages": messages}
+        update={"messages": messages, "review": review.model_dump()}
     )
 
 def communicator(state: State) -> State:
@@ -484,7 +484,6 @@ graph_builder.add_node("communicator", communicator)
 graph_builder.add_node("review_report", review_report)
 
 graph_builder.add_edge(START, "define_next_work")
-graph_builder.add_edge("make_outline", "communicator")
 graph_builder.add_edge("generate_report", "review_report")
 graph_builder.add_edge("communicator", END)
 
@@ -493,7 +492,12 @@ graph = graph_builder.compile(
 )
 
 absolute_path = os.path.abspath(__file__)
-graph.get_graph().draw_mermaid_png(output_file_path=absolute_path.replace('.py', '.png'))
+try:
+    graph.get_graph().draw_mermaid_png(
+        output_file_path=absolute_path.replace('.py', '.png')
+    )
+except ValueError as exc:
+    print(f'그래프 이미지를 저장하지 못했습니다: {exc}')
 
 thread_config = {
     "configurable": {
@@ -525,6 +529,6 @@ while True:
     ):
         if event["type"] == "messages":
             msg, metadata = event["data"]
-            print(msg.content, end="", flush=True)
+            print(msg.text, end="", flush=True)
 
     print("\n--------------------------------\n")

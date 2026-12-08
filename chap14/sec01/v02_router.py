@@ -23,8 +23,7 @@ if not OPENAI_API_KEY:
 
 
 llm_model = init_chat_model(
-    "gpt-5.5",
-    temperature=0,
+    "openai:gpt-6-luna",
     api_key=OPENAI_API_KEY,
 )
 
@@ -60,8 +59,8 @@ def define_next_work(state: State) -> Literal["communicator", "make_outline", "g
     print("define_next_work called ----------")
 
     messages = state.get("messages", [])
-    outline = state.get("outline", "")
-    report = state.get("final_report", "")
+    outline = state.get("outline")
+    report = state.get("final_report")
 
     if outline is None:
             outline_info = "현재 작성된 목차가 없다."
@@ -217,7 +216,12 @@ graph = graph_builder.compile(
 )
 
 absolute_path = os.path.abspath(__file__)
-graph.get_graph().draw_mermaid_png(output_file_path=absolute_path.replace('.py', '.png'))
+try:
+    graph.get_graph().draw_mermaid_png(
+        output_file_path=absolute_path.replace('.py', '.png')
+    )
+except ValueError as exc:
+    print(f'그래프 이미지를 저장하지 못했습니다: {exc}')
 
 thread_config = {
     "configurable": {
@@ -247,6 +251,6 @@ while True:
     ):
         if event["type"] == "messages":
             msg, metadata = event["data"]
-            print(msg.content, end="", flush=True)
+            print(msg.text, end="", flush=True)
 
     print("\n--------------------------------\n")
