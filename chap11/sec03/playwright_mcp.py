@@ -45,7 +45,7 @@ async def main():
             print(tool.name, "-", tool.description)
 
         agent = create_agent(
-            model="openai:gpt-5.5",
+            model="openai:gpt-6-luna",
             system_prompt="""
             당신은 웹 사이트에서 정보를 정확하게 수집하는 에이전트입니다.
 
