@@ -24,8 +24,7 @@ def get_chat_graph():
         raise RuntimeError("OPENAI_API_KEY가 설정되어 있지 않습니다.")
 
     llm_model = init_chat_model(
-        "gpt-5.4-mini",
-        temperature=0,
+        "openai:gpt-6-luna",
     )
 
     def casual_talk(state: State) -> State:
@@ -52,4 +51,4 @@ def get_chat_graph():
 async def ask_chatbot(messages: list[dict[str, str]]) -> str:
     graph = get_chat_graph()
     result = await graph.ainvoke({"messages": messages})
-    return str(result["messages"][-1].content)
+    return result["messages"][-1].text

@@ -14,6 +14,6 @@ uv run fastapi dev app.py
 - 일반 응답: `POST /chat`
 - 스트리밍 응답: `POST /chat/stream`
 
-이 예제는 9장과 15장에서 만든 PDF 및 Chroma DB를 사용합니다. 먼저 해당 장의 RAG 실습을 완료하고 `.env`에 `OPENAI_API_KEY`를 설정해야 합니다.
+이 예제는 16-3절에서 `chap16/sec03`에 준비한 PDF 및 Chroma DB를 사용합니다. 해당 실습의 자료를 준비하고 `.env`에 `OPENAI_API_KEY`를 설정합니다.
 
 두 POST 엔드포인트는 `{"messages": [{"role": "user", "content": "안녕"}]}` 형식으로 전체 대화 히스토리를 받습니다. 백엔드는 요청 사이의 대화 내용을 저장하지 않습니다.

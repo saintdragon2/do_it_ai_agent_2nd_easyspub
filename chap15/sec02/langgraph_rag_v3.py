@@ -3,7 +3,9 @@ from langchain.messages import SystemMessage, HumanMessage, AIMessageChunk, Tool
 from langgraph.graph import StateGraph, START, END
 # from langgraph.graph.message import add_messages
 from typing_extensions import TypedDict
-# from typing import Annotated
+from typing import Annotated
+from operator import add
+from langgraph.types import Overwrite
 from langchain.chat_models import init_chat_model
 from langgraph.checkpoint.memory import InMemorySaver
 
@@ -22,8 +24,7 @@ if not OPENAI_API_KEY:
 
 
 llm_model = init_chat_model(
-    "gpt-5.4-mini",
-    temperature=0,
+    "openai:gpt-6-luna",
     api_key=OPENAI_API_KEY,
 )
 
@@ -34,7 +35,7 @@ from typing_extensions import NotRequired
 
 
 class State(AgentState):
-    docs: NotRequired[list[Document]]
+    docs: NotRequired[Annotated[list[Document], add]]
 
 
 
@@ -177,7 +178,7 @@ def check_used_chunks(state: State) -> State:
                 "docs는 0부터 시작하는 인덱스를 가진 리스트이다. "
                 "사용된 청크가 없으면 빈 리스트를 반환하라. \n\n"
 
-                f"Last answer: {last_answer.content if last_answer else 'None'}"
+                f"Last answer: {last_answer.text if last_answer else 'None'}"
                 "\n-------------------\n"
                 f"Docs:\n{serialized_docs}"
 
@@ -198,7 +199,7 @@ def check_used_chunks(state: State) -> State:
             print("metadata:", doc.metadata)
             print(doc.page_content)
 
-    return {"docs": docs}
+    return {"docs": Overwrite(docs)}
 
     
 
@@ -221,7 +222,12 @@ graph = graph_builder.compile(
 )
 
 absolute_path = os.path.abspath(__file__)
-graph.get_graph().draw_mermaid_png(output_file_path=absolute_path.replace('.py', '.png'))
+try:
+    graph.get_graph().draw_mermaid_png(
+        output_file_path=absolute_path.replace('.py', '.png')
+    )
+except ValueError as exc:
+    print(f'그래프 이미지를 저장하지 못했습니다: {exc}')
 
 thread_config = {
     "configurable": {
@@ -239,7 +245,7 @@ while True:
 
     input_state = {
         "messages": [HumanMessage(content=user_input)], 
-        "docs": []
+        "docs": Overwrite([])
     }
 
     for event in graph.stream(
@@ -256,8 +262,8 @@ while True:
             ns = event["ns"]
 
             if node == "casual_talk":
-                if msg.content:
-                    print(msg.content, end="", flush=True)
+                if msg.text:
+                    print(msg.text, end="", flush=True)
             
             elif (
                 ns
@@ -265,11 +271,11 @@ while True:
             ):
                 if (
                     isinstance(msg, AIMessageChunk)
-                    and msg.content
+                    and msg.text
                     and not msg.tool_call_chunks
                 ):
                     print(
-                        msg.content,
+                        msg.text,
                         end="",
                         flush=True
                     )

@@ -1,6 +1,7 @@
 import os
 from collections.abc import AsyncIterator
 from functools import lru_cache
+from operator import add
 from pathlib import Path
 from typing import Annotated, Literal, TypedDict
 
@@ -11,7 +12,7 @@ from langchain.messages import AIMessageChunk, SystemMessage, ToolMessage
 from langchain.tools import ToolRuntime
 from langchain_core.documents import Document
 from langgraph.graph import END, START, StateGraph
-from langgraph.types import Command
+from langgraph.types import Command, Overwrite
 from typing_extensions import NotRequired
 
 from retriever import Retriever
@@ -22,12 +23,8 @@ load_dotenv()
 SEC03_DIR = Path(__file__).resolve().parent.parent / "sec03"
 
 
-def replace_docs(_current, new):
-    return new
-
-
 class State(AgentState):
-    docs: NotRequired[Annotated[list[Document], replace_docs]]
+    docs: NotRequired[Annotated[list[Document], add]]
 
 
 @lru_cache(maxsize=1)
@@ -37,8 +34,7 @@ def get_rag_graph():
         raise RuntimeError("OPENAI_API_KEY가 설정되어 있지 않습니다.")
 
     llm_model = init_chat_model(
-        "gpt-5.4-mini",
-        temperature=0,
+        "openai:gpt-6-luna",
         api_key=api_key,
     )
 
@@ -192,7 +188,7 @@ def get_rag_graph():
                     "사용자의 질문에 대한 마지막 답변을 만들 때 사용된 문서 청크의 "
                     "인덱스를 반환하라. docs는 0부터 시작하며, 사용된 청크가 없으면 "
                     "빈 리스트를 반환하라.\n\n"
-                    f"Last answer: {last_answer.content if last_answer else 'None'}"
+                    f"Last answer: {last_answer.text if last_answer else 'None'}"
                     "\n-------------------\n"
                     f"Docs:\n{serialized_docs}"
                 )
@@ -201,7 +197,7 @@ def get_rag_graph():
 
         for index, doc in enumerate(docs):
             doc.metadata["used"] = index in used_chunks_response["used_docs"]
-        return {"docs": docs}
+        return {"docs": Overwrite(docs)}
 
     graph_builder = StateGraph(State)
     graph_builder.add_node("determine_intent", determine_intent)
@@ -224,7 +220,7 @@ async def ask_rag_agent(
 ) -> tuple[str, list[Document]]:
     graph = get_rag_graph()
     result = await graph.ainvoke({"messages": messages})
-    answer = str(result["messages"][-1].content)
+    answer = result["messages"][-1].text
     docs = result.get("docs", [])
     return answer, docs
 
@@ -242,7 +238,10 @@ async def stream_rag_agent(
     ):
         if mode == "messages":
             message_chunk, metadata = data
-            if not isinstance(message_chunk, AIMessageChunk):
+            if (
+                not isinstance(message_chunk, AIMessageChunk)
+                or message_chunk.tool_call_chunks
+            ):
                 continue
 
             node = metadata.get("langgraph_node")
@@ -269,7 +268,7 @@ async def stream_rag_agent(
                 "type": "documents",
                 "documents": [
                     document.model_dump()
-                    for document in check_result["docs"]
+                    for document in check_result["docs"].value
                     if document.metadata.get("used") is True
                 ],
             }

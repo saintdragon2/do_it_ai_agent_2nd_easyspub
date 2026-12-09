@@ -1,7 +1,8 @@
 import os
 from functools import lru_cache
+from operator import add
 from pathlib import Path
-from typing import Literal, TypedDict
+from typing import Annotated, Literal, TypedDict
 
 from dotenv import load_dotenv
 from langchain.agents import AgentState, create_agent
@@ -22,11 +23,11 @@ from retriever import Retriever
 
 load_dotenv()
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
+SEC03_DIR = Path(__file__).resolve().parent.parent / "sec03"
 
 
 class State(AgentState):
-    docs: NotRequired[list[Document]]
+    docs: NotRequired[Annotated[list[Document], add]]
 
 
 class Intent(TypedDict):
@@ -50,21 +51,20 @@ def get_chat_graph():
         raise RuntimeError("OPENAI_API_KEY가 설정되어 있지 않습니다.")
 
     llm_model = init_chat_model(
-        "gpt-5.4-mini",
-        temperature=0,
+        "openai:gpt-6-luna",
     )
 
     city_retriever = Retriever(
-        persist_directory=REPO_ROOT / "chap09/chroma_store",
+        persist_directory=SEC03_DIR / "chroma_store_city",
         data_files=[
-            REPO_ROOT / "chap09/data/OneNYC_2050_Strategic_Plan.pdf",
-            REPO_ROOT / "chap09/data/2040_seoul_plan.pdf",
+            SEC03_DIR / "data_city/OneNYC_2050_Strategic_Plan.pdf",
+            SEC03_DIR / "data_city/2040_seoul_plan.pdf",
         ],
     )
     culture_retriever = Retriever(
-        persist_directory=REPO_ROOT / "chap15/chroma_store",
+        persist_directory=SEC03_DIR / "chroma_store_culture",
         data_files=[
-            REPO_ROOT / "chap15/data/kdi_kpop_공연산업의_발전_방안_연구.pdf",
+            SEC03_DIR / "data_culture/kdi_kpop_공연산업의_발전_방안_연구.pdf",
         ],
     )
 

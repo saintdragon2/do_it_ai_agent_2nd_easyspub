@@ -1,8 +1,10 @@
 from langchain.messages import SystemMessage, HumanMessage, AIMessageChunk, ToolMessage
 from langgraph.graph import StateGraph, START, END
 from langchain.chat_models import init_chat_model
+from operator import add
+from pathlib import Path
 from typing import Annotated, Literal, TypedDict
-from langgraph.types import Command
+from langgraph.types import Command, Overwrite
 from langchain.agents import AgentState
 from langchain_core.documents import Document
 from typing_extensions import NotRequired
@@ -19,13 +21,11 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-
-def replace_docs(_current, new):
-    return new
+SEC03_DIR = Path(__file__).resolve().parent.parent / "sec03"
 
 
 class State(AgentState):
-    docs: NotRequired[Annotated[list[Document], replace_docs]]
+    docs: NotRequired[Annotated[list[Document], add]]
 
 
 @lru_cache(maxsize=1)
@@ -38,8 +38,7 @@ def get_rag_graph():
 
 
     llm_model = init_chat_model(
-        "gpt-5.4-mini",
-        temperature=0,
+        "openai:gpt-6-luna",
         api_key=OPENAI_API_KEY,
     )
 
@@ -103,10 +102,10 @@ def get_rag_graph():
     # RAG Agent ==========
 
     retriever_city_policy = Retriever(
-        persist_directory="chroma_store_city",
+        persist_directory=SEC03_DIR / "chroma_store_city",
         data_files=[
-            "data_city/OneNYC_2050_Strategic_Plan.pdf",
-            "data_city/2040_seoul_plan.pdf"
+            SEC03_DIR / "data_city" / "OneNYC_2050_Strategic_Plan.pdf",
+            SEC03_DIR / "data_city" / "2040_seoul_plan.pdf"
         ],
         chunk_size=1000,
         chunk_overlap=100,
@@ -114,9 +113,9 @@ def get_rag_graph():
     )
 
     retriever_culture = Retriever(
-        persist_directory="chroma_store_culture",
+        persist_directory=SEC03_DIR / "chroma_store_culture",
         data_files=[
-            "data_culture/kdi_kpop_공연산업의_발전_방안_연구.pdf",
+            SEC03_DIR / "data_culture" / "kdi_kpop_공연산업의_발전_방안_연구.pdf",
         ],
         chunk_size=1000,
         chunk_overlap=100,
@@ -220,7 +219,7 @@ def get_rag_graph():
                     "docs는 0부터 시작하는 인덱스를 가진 리스트이다. "
                     "사용된 청크가 없으면 빈 리스트를 반환하라. \n\n"
 
-                    f"Last answer: {last_answer.content if last_answer else 'None'}"
+                    f"Last answer: {last_answer.text if last_answer else 'None'}"
                     "\n-------------------\n"
                     f"Docs:\n{serialized_docs}"
 
@@ -241,7 +240,7 @@ def get_rag_graph():
                 print("metadata:", doc.metadata)
                 print(doc.page_content)
 
-        return {"docs": docs}
+        return {"docs": Overwrite(docs)}
 
         
 
@@ -270,7 +269,7 @@ async def ask_rag_agent(messages: list[dict[str, str]]) -> tuple[str, list[Docum
     graph = get_rag_graph()
     result = await graph.ainvoke({"messages": messages})
 
-    answer = str(result["messages"][-1].content)
+    answer = result["messages"][-1].text
     docs = result.get("docs", [])
 
     return answer, docs

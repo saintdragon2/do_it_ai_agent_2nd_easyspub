@@ -54,7 +54,7 @@ class Retriever:
                 embedding_function=self.embedding
             )
 
-        self.retriever = self.vectorstore.as_retriever(k=k)
+        self.retriever = self.vectorstore.as_retriever(search_kwargs={"k": k})
 
     
     def load_pdf_pages(self, file_path: str) -> list[Document]:
