@@ -54,7 +54,7 @@ def get_ai_response(messages: list[dict], tools=None):
     if tool_use:
         response = client.responses.create(
             model="gpt-6-luna",
-            instructions=f"{item.name} 결과를 이용해 사용자에게 친절하게 답변하라.",
+            instructions="도구 실행 결과를 이용해 사용자에게 친절하게 답변하라.",
             tools=tools,
             input=messages
         )
