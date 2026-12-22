@@ -180,9 +180,12 @@ content = response["final_report"].content
 references = response["final_report"].references
 
 now = datetime.now().strftime("%Y_%m%d_%H%M%S")
-os.makedirs("./chap13/sec03/reports", exist_ok=True)
-with open(f"./chap13/sec03/reports/outline_{now}.md", "w", encoding="utf-8") as f:
-    f.write(f"# {response['outline'].title}\n\n")
+
+from pathlib import Path
+
+report_dir = Path("chap13/sec03/reports")
+report_dir.mkdir(parents=True, exist_ok=True)
+with (report_dir / f"report_{now}.md").open("w", encoding="utf-8") as f:
     f.write(f"## 핵심 메시지\n{response['outline'].main_message}\n\n")
     f.write("## 목차\n")
     for chapter in response['outline'].chapters:
@@ -192,7 +195,7 @@ with open(f"./chap13/sec03/reports/outline_{now}.md", "w", encoding="utf-8") as 
             f.write(f"  - {section}\n")
         f.write("\n")
 
-with open(f"./chap13/sec03/reports/report_{now}.md", "w", encoding="utf-8") as f:
+with (report_dir / f"report_{now}.md").open("w", encoding="utf-8") as f:
     f.write(f"# {title}\n\n")
     f.write(content)
     if references:
