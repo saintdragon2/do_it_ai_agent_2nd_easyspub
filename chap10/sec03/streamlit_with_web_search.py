@@ -10,8 +10,8 @@ from langchain.messages import (
     HumanMessage,
     ToolMessage,
 )
-from langchain_community.tools import DuckDuckGoSearchResults
-from langchain_community.utilities import DuckDuckGoSearchAPIWrapper
+from ddgs import DDGS
+from ddgs.exceptions import DDGSException
 from langchain_core.tools import tool
 from langchain_openai import ChatOpenAI
 
@@ -40,18 +40,20 @@ def get_web_search(query: str, search_period: str) -> str:
         query: 검색어.
         search_period: 검색 기간. w는 일주일, m은 한 달, y는 일 년.
     """
-    wrapper = DuckDuckGoSearchAPIWrapper(
-        region="kr-kr", time=search_period, backend="duckduckgo"
-    )
     print("-------- WEB SEARCH --------")
     print(query)
     print(search_period)
-    search = DuckDuckGoSearchResults(
-        api_wrapper=wrapper,
-        results_separator=";\n",
+    try:
+        results = DDGS().text(
+            query, region="kr-kr", timelimit=search_period,
+            max_results=5, backend="duckduckgo,yahoo",
+        )
+    except DDGSException:
+        return "검색 결과를 가져오지 못했습니다."
+    return ";\n".join(
+        f"snippet: {r['body']}, title: {r['title']}, link: {r['href']}"
+        for r in results
     )
-    docs = search.invoke(query)
-    return docs
 
 
 tools = [get_current_time, get_web_search]
