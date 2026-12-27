@@ -1,0 +1,55 @@
+# Do it! LLM 개정판 | Python 3.14 | Windows 64비트 기준
+# 새 가상환경에서 실행: python -m pip install -r requirements.txt
+# 노트북에서 패키지를 업그레이드하면 설치 버전이 달라질 수 있습니다.
+# 장별 실습에 사용하는 주요 패키지의 버전입니다. 하위 의존성은 설치 시 결정됩니다.
+
+# 02~06장 | OpenAI API, 노트북, 웹 앱, 워드 문서
+openai[realtime]==3.7.0
+python-dotenv==1.2.4
+ipykernel==7.4.0
+ipython==9.18.1
+streamlit==1.67.0
+md2docx-python==1.0.0
+python-docx==1.2.0
+
+# 05장, 12장 | 로컬 음성 인식, 화자 분리, 임베딩
+# 05장의 FFmpeg와 12장의 Ollama 및 모델은 별도로 설치합니다.
+torch==2.15.0
+torchvision==0.29.2
+torchaudio==2.11.1
+torchcodec==0.17.0
+transformers==5.17.0
+accelerate==1.16.0
+huggingface-hub==1.33.0
+pyannote.audio==4.1.1
+sentence-transformers==6.3.0
+pandas==3.1.1
+
+# 07장 | 시간과 주식 정보
+pytz==2026.6
+yfinance==1.8.0
+tabulate==0.10.0
+
+# 08~16장 | 랭체인, 랭그래프, RAG
+langchain==1.5.0
+langchain-core==1.8.3
+langchain-openai==1.8.4
+langgraph==1.2.22
+langchain-text-splitters==1.2.0
+langchain-chroma==1.2.0
+chromadb==1.5.9
+pypdf==7.1.1
+fonttools==4.69.1
+pydantic==2.14.3
+typing-extensions==4.16.0
+
+# 10~12장 | 웹 검색, MCP, 로컬 언어 모델
+ddgs==9.16.1
+beautifulsoup4==4.15.0
+httpx==0.28.1
+tavily-python==0.8.5
+langchain-mcp-adapters==0.3.2
+langchain-ollama==1.2.0
+
+# 16장 | 백엔드. 11장과 16장의 Node.js 및 npm 패키지는 별도로 설치합니다.
+fastapi[standard]==0.165.0
