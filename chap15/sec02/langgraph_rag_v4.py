@@ -70,7 +70,7 @@ def determine_intent(state: State) -> Command[Literal[
         *state.get("messages", [])
     ])
 
-    print(f"Determined intent: {response['select_agent']}")
+    print(f"\nDetermined intent: {response['select_agent']}")
 
     return Command(
         goto=response["select_agent"]
