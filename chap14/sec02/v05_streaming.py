@@ -43,8 +43,8 @@ from pydantic import BaseModel, Field
 
 class Chapter(BaseModel):
     title: str = Field(description="장 제목")
-    items: list[str] = Field(description="장의 세부 항목 목록")
-    key_message: str = Field(description="이 장에서 전달해야 할 핵심 내용")
+    sections: list[str] = Field(description="장의 세부 항목 목록")
+    core_message: str = Field(description="이 장에서 전달해야 할 핵심 내용")
 
 
 class Outline(BaseModel):
@@ -270,9 +270,9 @@ def make_outline(state: State) -> State:
         for idx, chapter in enumerate(outline.chapters, start=1):
             f.write(f"## 장 {idx}: {chapter.title}\n")
             f.write(f"### 세부 항목\n")
-            for item in chapter.items:
+            for item in chapter.sections:
                 f.write(f"- {item}\n")
-            f.write(f"### 핵심 내용\n{chapter.key_message}\n\n")
+            f.write(f"### 핵심 내용\n{chapter.core_message}\n\n")
 
 
     response_message = AIMessage(
